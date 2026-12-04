@@ -72,8 +72,6 @@ final Map<String, LaptopRequirements> requirements = {
   ),
 };
 
-// Major minimum requirements (used as baseline before applying usage requirements)
-// Keys must match AppStrings.major* exactly.
 final Map<String, LaptopRequirements> majorMinimums = {
   'Computer Science': LaptopRequirements(
     cpu: 'Medium',
@@ -113,8 +111,6 @@ final Map<String, LaptopRequirements> majorMinimums = {
   ),
 };
 
-// Budget caps (maximum specs allowed per budget tier)
-// Keys must match AppStrings.budget*Value exactly.
 final Map<String, LaptopRequirements> budgetCaps = {
   'Under \$800': LaptopRequirements(
     cpu: 'Medium',

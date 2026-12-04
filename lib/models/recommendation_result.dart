@@ -23,4 +23,17 @@ class RecommendationResult {
     required this.gpuReason,
     this.budgetWarning,
   });
+
+  factory RecommendationResult.fromJson(Map<String, dynamic> json) =>
+      RecommendationResult(
+        cpu: json['cpu'] as String,
+        ram: json['ram'] as int,
+        storage: json['storage'] as int,
+        gpu: json['gpu'] as String,
+        cpuReason: json['cpuReason'] as String,
+        ramReason: json['ramReason'] as String,
+        storageReason: json['storageReason'] as String,
+        gpuReason: json['gpuReason'] as String,
+        budgetWarning: json['budgetWarning'] as String?,
+      );
 }

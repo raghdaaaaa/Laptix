@@ -1,15 +1,53 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:laptix/cubits/checker/checker_cubit.dart';
+import 'package:laptix/cubits/recommendation/recommendation_cubit.dart';
+import 'package:laptix/models/checker_result.dart';
+import 'package:laptix/models/recommendation_result.dart';
 import 'package:laptix/screens/home_screen.dart';
 import 'package:laptix/screens/major_screen.dart';
 import 'package:laptix/screens/usage_screen.dart';
 import 'package:laptix/screens/budget_screen.dart';
 import 'package:laptix/screens/recommendation_screen.dart';
 import 'package:laptix/screens/laptop_checker_screen.dart';
+import 'package:laptix/services/api_service.dart';
+import 'package:laptix/services/laptop_checker_service.dart';
+import 'package:laptix/services/recommendation_engine.dart';
 import 'package:laptix/widgets/bottom_nav_bar.dart';
 import 'package:laptix/widgets/primary_button.dart';
 import 'package:laptix/models/student_profile.dart';
+
+class _FakeApiService implements ApiService {
+  @override
+  Future<RecommendationResult> getRecommendation({
+    required String major,
+    required List<String> usages,
+    required String budget,
+  }) async {
+    return RecommendationEngine().recommend(
+      major: major,
+      usages: usages,
+      budget: budget,
+    );
+  }
+
+  @override
+  Future<CheckerResult> checkLaptop({
+    required String cpu,
+    required int ram,
+    required int storage,
+    required String gpu,
+  }) async {
+    return LaptopCheckerService().check(
+      cpu: cpu,
+      ram: ram,
+      storage: storage,
+      gpu: gpu,
+    );
+  }
+}
 
 void main() {
   const Size testSize = Size(390, 844);
@@ -98,7 +136,12 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      buildTestApp(RecommendationScreen(profile: createTestProfile())),
+      buildTestApp(
+        BlocProvider(
+          create: (_) => RecommendationCubit(apiService: _FakeApiService()),
+          child: RecommendationScreen(profile: createTestProfile()),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -111,7 +154,14 @@ void main() {
   testWidgets('Laptop Checker screen renders without errors, nav at bottom', (
     tester,
   ) async {
-    await tester.pumpWidget(buildTestApp(const LaptopCheckerScreen()));
+    await tester.pumpWidget(
+      buildTestApp(
+        BlocProvider(
+          create: (_) => CheckerCubit(apiService: _FakeApiService()),
+          child: const LaptopCheckerScreen(),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     // Check nav bar exists

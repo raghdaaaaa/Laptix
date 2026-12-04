@@ -32,4 +32,20 @@ class CheckerResult {
   final SpecStatus ramStatus;
   final SpecStatus storageStatus;
   final SpecStatus gpuStatus;
+
+  factory CheckerResult.fromJson(Map<String, dynamic> json) => CheckerResult(
+    level: SuitabilityLevel.values.byName(json['level'] as String),
+    matchedUsages: json['matchedUsages'] as int,
+    totalUsages: json['totalUsages'] as int,
+    suitableFor: List<String>.from(json['suitableFor'] as List),
+    notSuitableFor: List<String>.from(json['notSuitableFor'] as List),
+    cpuReason: json['cpuReason'] as String,
+    ramReason: json['ramReason'] as String,
+    storageReason: json['storageReason'] as String,
+    gpuReason: json['gpuReason'] as String,
+    cpuStatus: SpecStatus.values.byName(json['cpuStatus'] as String),
+    ramStatus: SpecStatus.values.byName(json['ramStatus'] as String),
+    storageStatus: SpecStatus.values.byName(json['storageStatus'] as String),
+    gpuStatus: SpecStatus.values.byName(json['gpuStatus'] as String),
+  );
 }

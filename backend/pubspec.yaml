@@ -1,0 +1,5 @@
+name: laptix_api
+description: REST API for the Laptix student laptop recommendation app.
+publish_to: none
+environment:
+  sdk: ^3.0.0

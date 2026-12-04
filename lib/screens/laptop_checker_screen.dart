@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:laptix/widgets/bottom_nav_bar.dart';
 import 'package:laptix/widgets/checker_app_bar.dart';
@@ -13,9 +14,10 @@ import 'package:laptix/Core/Constants/app_colors.dart';
 import 'package:laptix/Core/Constants/app_routes.dart';
 import 'package:laptix/Core/Constants/app_icons.dart';
 
+import 'package:laptix/cubits/checker/checker_cubit.dart';
+import 'package:laptix/cubits/checker/checker_state.dart';
 import 'package:laptix/models/checker_result.dart';
 import 'package:laptix/models/spec_status.dart';
-import 'package:laptix/services/laptop_checker_service.dart';
 
 class LaptopCheckerScreen extends StatefulWidget {
   const LaptopCheckerScreen({super.key});
@@ -63,27 +65,13 @@ class _LaptopCheckerScreenState extends State<LaptopCheckerScreen> {
     'Dedicated': 'RTX 3050+',
   };
 
-  bool _isChecking = false;
-  CheckerResult? _result;
-
   void _checkCompatibility() {
-    setState(() {
-      _isChecking = true;
-    });
-
-    Future.delayed(const Duration(milliseconds: 800), () {
-      if (!mounted) return;
-      final result = LaptopCheckerService().check(
-        cpu: _selectedCpu,
-        ram: _selectedRam,
-        storage: _selectedStorage,
-        gpu: _selectedGpu,
-      );
-      setState(() {
-        _isChecking = false;
-        _result = result;
-      });
-    });
+    context.read<CheckerCubit>().checkLaptop(
+      cpu: _selectedCpu,
+      ram: _selectedRam,
+      storage: _selectedStorage,
+      gpu: _selectedGpu,
+    );
   }
 
   String _pickExpertTip(
@@ -212,10 +200,25 @@ class _LaptopCheckerScreenState extends State<LaptopCheckerScreen> {
                     onChanged: (value) => setState(() => _selectedGpu = value!),
                   ),
                   const SizedBox(height: 32),
-                  _buildCheckButton(),
-                  const SizedBox(height: 32),
-
-                  if (_result != null) _buildResults(),
+                  BlocBuilder<CheckerCubit, CheckerState>(
+                    builder: (context, state) {
+                      final isChecking = state is CheckerLoading;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildCheckButton(isChecking),
+                          const SizedBox(height: 32),
+                          if (state is CheckerError)
+                            _buildErrorCard(
+                              state.failure.message,
+                              state.failure.isNetwork,
+                            )
+                          else if (state is CheckerLoaded)
+                            _buildResults(state.result),
+                        ],
+                      );
+                    },
+                  ),
                   const SizedBox(height: 40),
                 ],
               ),
@@ -243,12 +246,12 @@ class _LaptopCheckerScreenState extends State<LaptopCheckerScreen> {
     );
   }
 
-  Widget _buildCheckButton() {
+  Widget _buildCheckButton(bool isChecking) {
     return SizedBox(
       width: double.infinity,
       height: 64,
       child: ElevatedButton(
-        onPressed: _isChecking ? null : _checkCompatibility,
+        onPressed: isChecking ? null : _checkCompatibility,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryColor,
           foregroundColor: Colors.white,
@@ -283,7 +286,7 @@ class _LaptopCheckerScreenState extends State<LaptopCheckerScreen> {
               AppIcons.search(color: AppColors.secondaryColor, size: 20),
               const SizedBox(width: 12),
               Text(
-                _isChecking ? 'Checking...' : AppStrings.checkerBtnCheck,
+                isChecking ? 'Checking...' : AppStrings.checkerBtnCheck,
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 18,
@@ -298,8 +301,39 @@ class _LaptopCheckerScreenState extends State<LaptopCheckerScreen> {
     );
   }
 
-  Widget _buildResults() {
-    final result = _result!;
+  Widget _buildErrorCard(String message, bool isNetwork) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.errorBackgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.errorBorderColor),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isNetwork ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
+            color: AppColors.errorColor,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.errorTextColor,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResults(CheckerResult result) {
     final verdictColor = _verdictColorForLevel(result.level);
     final verdictIconPath = _verdictIconPathForLevel(result.level);
     final verdictText = _verdictTextForLevel(result.level);

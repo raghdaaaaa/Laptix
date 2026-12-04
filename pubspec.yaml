@@ -8,10 +8,12 @@ environment:
   sdk: ^3.13.3
 
 dependencies:
+  dio: ^5.11.1
   flutter:
     sdk: flutter
 
-  flutter_svg: ^2.0.10+1
+  flutter_bloc: ^9.1.2
+  flutter_svg: ^2.5.0
 
 dev_dependencies:
   flutter_test:

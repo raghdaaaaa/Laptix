@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:laptix/widgets/spec_card.dart';
@@ -12,9 +13,10 @@ import 'package:laptix/Core/Constants/app_strings.dart';
 import 'package:laptix/Core/Constants/app_colors.dart';
 import 'package:laptix/Core/Constants/app_routes.dart';
 
+import 'package:laptix/cubits/recommendation/recommendation_cubit.dart';
+import 'package:laptix/cubits/recommendation/recommendation_state.dart';
 import 'package:laptix/models/student_profile.dart';
 import 'package:laptix/models/recommendation_result.dart';
-import 'package:laptix/services/recommendation_engine.dart';
 
 class RecommendationScreen extends StatefulWidget {
   final StudentProfile profile;
@@ -26,17 +28,10 @@ class RecommendationScreen extends StatefulWidget {
 }
 
 class _RecommendationScreenState extends State<RecommendationScreen> {
-  late final RecommendationResult _result;
-
   @override
   void initState() {
     super.initState();
-    final engine = RecommendationEngine();
-    _result = engine.recommend(
-      usages: widget.profile.usages,
-      budget: widget.profile.budget,
-      major: widget.profile.major,
-    );
+    context.read<RecommendationCubit>().getRecommendation(widget.profile);
   }
 
   @override
@@ -50,105 +45,22 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
             child: SizedBox(height: 80, child: const RecommendationAppBar()),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 40),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(child: _SuccessBadge()),
-                  const SizedBox(height: 30),
-                  Center(
-                    child: Text.rich(
-                      textAlign: TextAlign.center,
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: _result.budgetWarning == null
-                                ? 'Perfect '
-                                : 'Best Match ',
-
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 26,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.charcoal,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          TextSpan(
-                            text: _result.budgetWarning == null
-                                ? 'Match Found!'
-                                : 'for Your Budget!',
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 26,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primaryColor,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                        ],
+            child: BlocBuilder<RecommendationCubit, RecommendationState>(
+              builder: (context, state) {
+                switch (state) {
+                  case RecommendationInitial():
+                  case RecommendationLoading():
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primaryColor,
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: Text(
-                      textAlign: TextAlign.center,
-                      AppStrings.recResultSubtitle,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 16,
-                        height: 1.5,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.secondaryTextColor,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 37),
-                  _buildSpecCards(),
-                  // Budget Warning
-                  if (_result.budgetWarning != null) ...[
-                    const SizedBox(height: 16),
-                    BudgetWarningCard(message: _result.budgetWarning!),
-                  ],
-                  const SizedBox(height: 32),
-                  Text(
-                    'WHY THIS RECOMMENDATION?',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2.4,
-                      color: AppColors.charcoal,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  WhyRecommendationCard(
-                    result: _result,
-                    profile: widget.profile,
-                  ),
-                  const SizedBox(height: 32),
-
-                  // Action Buttons
-                  PrimaryButton(
-                    text: 'Check a Laptop',
-                    onTap: () =>
-                        Navigator.pushNamed(context, AppRoutes.laptopChecker),
-                    height: 64,
-                    trailingIconSize: 18,
-                    trailingIconColor: AppColors.secondaryColor,
-                  ),
-                  const SizedBox(height: 16),
-                  _SecondaryActionButton(
-                    onTap: () => Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      AppRoutes.major,
-                      (route) => false,
-                    ),
-                  ),
-                ],
-              ),
+                    );
+                  case RecommendationError(:final failure):
+                    return _buildError(failure.message, failure.isNetwork);
+                  case RecommendationLoaded(:final result):
+                    return _buildContent(result);
+                }
+              },
             ),
           ),
         ],
@@ -156,11 +68,147 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
     );
   }
 
-  Widget _buildSpecCards() {
-    final cpuTitle = _getCpuTitle(_result.cpu);
-    final memTitle = '${_result.ram} GB RAM';
-    final storTitle = '${_result.storage} GB SSD';
-    final gpuTitle = _getGpuTitle(_result.gpu);
+  Widget _buildError(String message, bool isNetwork) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isNetwork ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
+              size: 48,
+              color: AppColors.errorColor,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primaryTextColor,
+              ),
+            ),
+            const SizedBox(height: 24),
+            PrimaryButton(
+              text: 'Try Again',
+              height: 56,
+              onTap: () => context
+                  .read<RecommendationCubit>()
+                  .getRecommendation(widget.profile),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(RecommendationResult result) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(child: _SuccessBadge()),
+          const SizedBox(height: 30),
+          Center(
+            child: Text.rich(
+              textAlign: TextAlign.center,
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: result.budgetWarning == null
+                        ? 'Perfect '
+                        : 'Best Match ',
+
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.charcoal,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  TextSpan(
+                    text: result.budgetWarning == null
+                        ? 'Match Found!'
+                        : 'for Your Budget!',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primaryColor,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: Text(
+              textAlign: TextAlign.center,
+              AppStrings.recResultSubtitle,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                height: 1.5,
+                fontWeight: FontWeight.w400,
+                color: AppColors.secondaryTextColor,
+              ),
+            ),
+          ),
+          const SizedBox(height: 37),
+          _buildSpecCards(result),
+          // Budget Warning
+          if (result.budgetWarning != null) ...[
+            const SizedBox(height: 16),
+            BudgetWarningCard(message: result.budgetWarning!),
+          ],
+          const SizedBox(height: 32),
+          Text(
+            'WHY THIS RECOMMENDATION?',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 2.4,
+              color: AppColors.charcoal,
+            ),
+          ),
+          const SizedBox(height: 16),
+          WhyRecommendationCard(result: result, profile: widget.profile),
+          const SizedBox(height: 32),
+
+          // Action Buttons
+          PrimaryButton(
+            text: 'Check a Laptop',
+            onTap: () => Navigator.pushNamed(context, AppRoutes.laptopChecker),
+            height: 64,
+            trailingIconSize: 18,
+            trailingIconColor: AppColors.secondaryColor,
+          ),
+          const SizedBox(height: 16),
+          _SecondaryActionButton(
+            onTap: () => Navigator.pushNamedAndRemoveUntil(
+              context,
+              AppRoutes.major,
+              (route) => false,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSpecCards(RecommendationResult result) {
+    final cpuTitle = _getCpuTitle(result.cpu);
+    final memTitle = '${result.ram} GB RAM';
+    final storTitle = '${result.storage} GB SSD';
+    final gpuTitle = _getGpuTitle(result.gpu);
 
     return Column(
       children: [
@@ -174,7 +222,7 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
                   iconPath: AppAssets.resultCpu,
                   iconColor: AppColors.primaryColor,
                   title: cpuTitle,
-                  description: _result.cpuReason,
+                  description: result.cpuReason,
                 ),
               ),
               const SizedBox(width: 16),
@@ -184,7 +232,7 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
                   iconPath: AppAssets.resultMemory,
                   iconColor: AppColors.secondaryColor,
                   title: memTitle,
-                  description: _result.ramReason,
+                  description: result.ramReason,
                 ),
               ),
             ],
@@ -201,7 +249,7 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
                   iconPath: AppAssets.resultSsd,
                   iconColor: AppColors.orangeAccent,
                   title: storTitle,
-                  description: _result.storageReason,
+                  description: result.storageReason,
                 ),
               ),
               const SizedBox(width: 16),
@@ -211,7 +259,7 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
                   iconPath: AppAssets.resultGpu,
                   iconColor: AppColors.indigoAccent,
                   title: gpuTitle,
-                  description: _result.gpuReason,
+                  description: result.gpuReason,
                 ),
               ),
             ],

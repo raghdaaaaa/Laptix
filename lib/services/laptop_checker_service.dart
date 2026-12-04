@@ -7,16 +7,6 @@ import 'package:laptix/models/spec_status.dart';
 import 'package:laptix/services/recommendation_engine.dart';
 
 class LaptopCheckerService {
-  // This service checks if a laptop's specs meet the requirements for various use cases.
-  // Rules:
-  // - A usage is suitable if: cpuLevel >= requiredCpuLevel AND ram >= requiredRam
-  //   AND storage >= requiredStorage AND gpuLevel >= requiredGpuLevel
-  // - Suitability level: high if all usages matched, moderate if >= half matched, limited otherwise.
-  // - Reason texts based on selected spec tiers.
-  // - Status (perfect/optimal/good):
-  //   * CPU/GPU: compare level against max required level
-  //   * RAM/Storage: compare actual GB values against max required GB
-
   CheckerResult check({
     required String cpu,
     required int ram,
