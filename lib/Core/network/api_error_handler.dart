@@ -13,7 +13,10 @@ class ApiErrorHandler {
             isNetwork: true,
           );
         case DioExceptionType.connectionError:
-          return const Failure('No internet connection.', isNetwork: true);
+          return const Failure(
+            'Could not connect to the server. Make sure the API is running.',
+            isNetwork: true,
+          );
         case DioExceptionType.badResponse:
           final data = error.response?.data;
           if (data is Map && data['error'] != null) {
