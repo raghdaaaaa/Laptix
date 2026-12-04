@@ -9,12 +9,12 @@ The app sends recommendation and compatibility requests to a small Dart REST API
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/01-home.png" width="150" alt="Home" />
-  <img src="docs/screenshots/02-major.png" width="150" alt="Major" />
-  <img src="docs/screenshots/03-usage.png" width="150" alt="Usage" />
-  <img src="docs/screenshots/04-budget.png" width="150" alt="Budget" />
-  <img src="docs/screenshots/05-result.png" width="150" alt="Result" />
-  <img src="docs/screenshots/06-checker.png" width="150" alt="Checker" />
+  <img src="docs/screenshots/home.png" width="150" alt="Home" />
+  <img src="docs/screenshots/major.png" width="150" alt="Major" />
+  <img src="docs/screenshots/usage.png" width="150" alt="Usage" />
+  <img src="docs/screenshots/budget.png" width="150" alt="Budget" />
+  <img src="docs/screenshots/result.png" width="150" alt="Result" />
+  <img src="docs/screenshots/checker.png" width="150" alt="Checker" />
 </p>
 
 ## Features
