@@ -2,9 +2,9 @@
 
 **Find the right laptop for your studies, or check whether the one you have is good enough.**
 
-Laptix is a Flutter app for students who don't know what specs they actually need. Pick your major, what you'll use the laptop for, and your budget. Laptix recommends CPU, RAM, storage and GPU, explains each choice, and tells you honestly when your budget can't cover the ideal specs. Already have a laptop in mind? The Checker tells you which study and work tasks it can handle.
+Laptix is a Flutter app that helps students choose laptop specifications based on their major, intended usage, and budget. It also checks whether an existing laptop can handle different study and work tasks.
 
-Everything runs offline on the device. There is no backend, no account and no tracking.
+The app sends recommendation and compatibility requests to a small Dart REST API. The API validates the input and returns the result as JSON.
 
 ## Screenshots
 
@@ -19,77 +19,80 @@ Everything runs offline on the device. There is no backend, no account and no tr
 
 ## Features
 
-**Find My Laptop** is a three-step questionnaire (major, usage, budget) that produces recommended CPU, RAM, storage and GPU specs. Each spec comes with a reason. A Budget Alert appears when the chosen budget forces specs below the ideal level, listing which components were lowered and what the ideal would have been. Usage is multi-select, major is single-select.
+**Find My Laptop** asks for the student's major, selected usages, and budget. It returns recommended CPU, RAM, storage, and GPU specifications with explanations. A budget alert appears when the selected budget cannot cover the ideal specifications.
 
-**Laptop Checker** takes a laptop's CPU, RAM, storage and GPU and returns a verdict (Highly Suitable, Moderately Suitable, Limited Suitability), a per-spec status (Perfect, Optimal, Good), and lists of suitable and not suitable use cases.
+**Laptop Checker** takes a laptop's CPU, RAM, storage, and GPU and returns a suitability level, per-spec status, and lists of supported and unsupported use cases.
 
-## How the recommendation works
+## API
 
-```
-final = min( max(major minimum, usage requirements), budget cap )
-```
+The backend is in the backend/ folder and uses Dart with dart:io. It does not require external packages.
 
-1. Start from the major's minimum requirements.
-2. Raise each spec to the maximum required by the selected usages.
-3. Apply the budget cap. If the budget tier can't afford the ideal specs, lower the affected components and show a Budget Alert.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /health | Check that the API is running |
+| GET | /majors | Return available majors |
+| GET | /usages | Return available usages |
+| GET | /budgets | Return available budget options |
+| POST | /recommendations | Generate laptop recommendations |
+| POST | /checks | Check laptop compatibility |
 
-**Worked example** (Video Editing + Under $800):
-- Ideal from usage: High CPU, 32 GB RAM, 1 TB storage, Dedicated GPU
-- Budget cap: Medium CPU, 16 GB RAM, 512 GB storage, Integrated GPU
-- Result: Medium / 16 GB / 512 GB / Integrated, with a Budget Alert listing CPU, RAM, Storage and GPU as lowered.
+The Flutter app currently sends POST requests for recommendations and laptop checks. The questionnaire options remain local in the UI for now.
 
-The requirement tables live in `lib/data/requirements_data.dart`.
+## Run the backend
 
-## How the checker works
+Open a terminal in the project folder:
 
-A laptop is suitable for a usage only if all four specs meet or exceed that usage's requirements.
-
-| Verdict | Rule |
-|---|---|
-| Highly Suitable | all selected usages are suitable |
-| Moderately Suitable | at least half are suitable |
-| Limited Suitability | fewer than half are suitable |
-
-Per-spec status compares each spec to the highest requirement among all usages: **Perfect** exceeds it, **Optimal** equals it, **Good** is below it.
-
-## Tech
-
-- Flutter / Dart, Material 3
-- `flutter_svg` for icons
-- Pure-Dart logic in `lib/services/`, covered by unit and widget tests
-- Designed in Figma, implemented to match
-
-## Project structure
-
-```
-lib/
-  Core/Constants/   # colors, strings, assets, icons, routes
-  data/             # requirement tables
-  models/           # StudentProfile, RecommendationResult, CheckerResult...
-  screens/          # Home, Major, Usage, Budget, Recommendation, LaptopChecker
-  services/         # RecommendationEngine, LaptopCheckerService
-  widgets/          # reusable UI components
-test/               # unit and widget tests
+```bash
+cd backend
+dart run bin/server.dart
 ```
 
-## Run and test
+The API starts at http://localhost:8080.
+
+To run the backend checks, open another terminal in the backend/ folder and run:
+
+```bash
+dart run test/smoke_test.dart
+```
+
+## Run the Flutter app
+
+Open another terminal in the project root:
 
 ```bash
 flutter pub get
 flutter run
-flutter analyze
-flutter test
-flutter build apk --release
 ```
 
-A prebuilt APK is available on the Releases page.
+The default API address is selected for the platform:
+
+- Android emulator: http://10.0.2.2:8080
+- Web, iOS simulator, and desktop: http://localhost:8080
+
+For a physical phone, connect the phone and computer to the same Wi-Fi network, then pass the computer's local IP address:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://YOUR_COMPUTER_IP:8080
+```
+
+The local HTTP connection is enabled for Android debug and profile builds. A deployed release API should use HTTPS.
+
+## Run Flutter checks
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Tech
+
+- Flutter and Dart
+- Dio for HTTP requests
+- Cubit for loading, success, and error states
+- Dart REST API using dart:io
 
 ## Limitations
 
-- Recommendations follow general spec guidelines, not live prices or specific laptop models.
-- "Office / Browsing" is evaluated by the Checker but is not a questionnaire option.
-
-## Roadmap
-
-- Saving and sharing results
-- A browsable catalog of example laptops
+- Recommendations use general specification guidelines, not live laptop listings or prices.
+- The API does not use a database, authentication, or user accounts.
+- Questionnaire options are currently defined in the Flutter UI.
