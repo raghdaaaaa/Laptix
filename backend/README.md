@@ -48,6 +48,20 @@ dart run test/smoke_test.dart
 
 - Android emulator: http://10.0.2.2:8080
 - iOS simulator, desktop, and web: http://localhost:8080
-- Physical phone: use the computer's local IP address and connect both devices to the same Wi-Fi network.
 
-The Flutter app supports a custom address through the API_BASE_URL compile-time setting.
+For a physical Android phone connected to the development computer by USB, keep the API running and execute these commands from the Flutter project root:
+
+```bash
+adb reverse tcp:8080 tcp:8080
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8080
+```
+
+Run `adb reverse` again after reconnecting or restarting the phone. Alternatively, connect the phone and computer to the same Wi-Fi network and use the computer's local IP address.
+
+The Flutter app accepts a custom address through the API_BASE_URL compile-time setting. For a release APK, deploy this backend and build with its public HTTPS URL:
+
+```bash
+flutter build apk --release --dart-define=API_BASE_URL=https://YOUR_DEPLOYED_API_URL
+```
+
+The release app does not fall back to a local address when API_BASE_URL is missing. Android cleartext HTTP is allowed only for debug and profile builds; use HTTPS for a deployed release API.
