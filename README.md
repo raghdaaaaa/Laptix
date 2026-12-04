@@ -25,7 +25,7 @@ The app sends recommendation and compatibility requests to a small Dart REST API
 
 ## Budget
 
-Budget choices are displayed in Egyptian pounds (EGP), using approximate conversions of the original USD ranges. These are planning ranges, not live laptop prices.
+Budget choices are displayed in Egyptian pounds (EGP), starting at EGP 15,000. These are planning ranges, not live laptop prices.
 
 ## API
 
