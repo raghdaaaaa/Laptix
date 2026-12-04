@@ -55,7 +55,7 @@ Future<void> main() async {
       jsonEncode({
         'major': 'Computer Science',
         'usages': ['Programming', 'Android Development', 'Study'],
-        'budget': 'EGP 43,000 - 65,000',
+        'budget': 'EGP 25,000 - 40,000',
       }));
   expectTrue(
     s == 200 &&
@@ -68,11 +68,11 @@ Future<void> main() async {
   );
 
   (s, j) = await call(c, port, 'POST', '/recommendations',
-      jsonEncode({'major': 'Nope', 'usages': ['Study'], 'budget': 'Under EGP 43,000'}));
+      jsonEncode({'major': 'Nope', 'usages': ['Study'], 'budget': 'EGP 15,000 - 25,000'}));
   expectTrue(s == 400 && j.containsKey('error'), 'unknown major -> 400');
 
   (s, j) = await call(c, port, 'POST', '/recommendations',
-      jsonEncode({'major': 'Business', 'usages': [], 'budget': 'Under EGP 43,000'}));
+      jsonEncode({'major': 'Business', 'usages': [], 'budget': 'EGP 15,000 - 25,000'}));
   expectTrue(s == 400, 'empty usages -> 400');
 
   (s, j) = await call(c, port, 'POST', '/recommendations', '{not json');
