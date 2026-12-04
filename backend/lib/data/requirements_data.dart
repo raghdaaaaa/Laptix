@@ -112,25 +112,25 @@ final Map<String, LaptopRequirements> majorMinimums = {
 };
 
 final Map<String, LaptopRequirements> budgetCaps = {
-  'Under EGP 43,000': LaptopRequirements(
-    cpu: 'Medium',
-    ram: 16,
-    storage: 512,
+  'EGP 15,000 - 25,000': LaptopRequirements(
+    cpu: 'Basic',
+    ram: 8,
+    storage: 256,
     gpu: 'Integrated',
   ),
-  'EGP 43,000 - 65,000': LaptopRequirements(
+  'EGP 25,000 - 40,000': LaptopRequirements(
     cpu: 'Medium',
     ram: 16,
     storage: 512,
     gpu: 'Entry-level Dedicated',
   ),
-  'EGP 65,000 - 97,000': LaptopRequirements(
+  'EGP 40,000 - 60,000': LaptopRequirements(
     cpu: 'High',
     ram: 32,
     storage: 1024,
     gpu: 'Dedicated',
   ),
-  'EGP 97,000+': LaptopRequirements(
+  'EGP 60,000+': LaptopRequirements(
     cpu: 'High',
     ram: 32,
     storage: 1024,
@@ -139,8 +139,8 @@ final Map<String, LaptopRequirements> budgetCaps = {
 };
 
 const List<Map<String, String>> budgetOptions = [
-  {'title': 'Entry Level', 'value': r'Under EGP 43,000'},
-  {'title': 'Mid-Range', 'value': r'EGP 43,000 - 65,000', 'badge': 'Most Popular'},
-  {'title': 'High-End', 'value': r'EGP 65,000 - 97,000'},
-  {'title': 'Pro Performance', 'value': r'EGP 97,000+'},
+  {'title': 'Entry Level', 'value': r'EGP 15,000 - 25,000'},
+  {'title': 'Mid-Range', 'value': r'EGP 25,000 - 40,000', 'badge': 'Most Popular'},
+  {'title': 'High-End', 'value': r'EGP 40,000 - 60,000'},
+  {'title': 'Pro Performance', 'value': r'EGP 60,000+'},
 ];
