@@ -23,6 +23,10 @@ The app sends recommendation and compatibility requests to a small Dart REST API
 
 **Laptop Checker** takes a laptop's CPU, RAM, storage, and GPU and returns a suitability level, per-spec status, and lists of supported and unsupported use cases.
 
+## Budget
+
+Budget choices are displayed in Egyptian pounds (EGP), using approximate conversions of the original USD ranges. These are planning ranges, not live laptop prices.
+
 ## API
 
 The backend is in the backend/ folder and uses Dart with dart:io. It does not require external packages.
