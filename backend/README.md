@@ -1,40 +1,67 @@
 # Laptix API
 
-Small REST API behind the Laptix Flutter app. It reuses the app's own
-`RecommendationEngine` and `LaptopCheckerService` (same logic, same texts).
-No external packages needed.
+A small REST API for the Laptix Flutter app. The backend owns the recommendation and laptop-checking logic and returns JSON responses. It uses Dart and dart:io without external packages.
 
 ## Run
+
+From the backend/ directory:
+
+```bash
+dart pub get
+dart run bin/server.dart
 ```
-dart run bin/server.dart          # http://localhost:8080
-PORT=3000 dart run bin/server.dart
-dart run test/smoke_test.dart     # 13 checks
-```
+
+The server starts at http://localhost:8080. To use another port, set the PORT environment variable before running the server.
 
 ## Endpoints
+
 | Method | Path | Body | Returns |
 |---|---|---|---|
-| GET | /health | - | `{"status":"ok"}` |
-| GET | /majors | - | `{"majors":[...]}` |
-| GET | /usages | - | `{"usages":[...]}` |
-| GET | /budgets | - | `{"budgets":[{"title","value","badge?"}]}` |
-| POST | /recommendations | `{"major","usages":[...],"budget"}` | specs + reasons + `budgetWarning` |
-| POST | /checks | `{"cpu","ram","storage","gpu"}` | level, matched usages, statuses, reasons |
+| GET | /health | - | API status |
+| GET | /majors | - | Available majors |
+| GET | /usages | - | Available usages |
+| GET | /budgets | - | Available budget options |
+| POST | /recommendations | major, usages, budget | Recommended specs and reasons |
+| POST | /checks | cpu, ram, storage, gpu | Suitability result and spec statuses |
 
-`cpu` = Basic / Medium / High. `gpu` = Integrated / Entry-level Dedicated / Dedicated.
-`ram` and `storage` are numbers in GB (e.g. 16, 512).
+CPU values are Basic, Medium, or High. GPU values are Integrated, Entry-level Dedicated, or Dedicated. RAM and storage are numbers in GB.
 
-Errors are always JSON: `{"error":"..."}` with 400 (bad input), 404 (no route),
-405 (wrong method) or 500.
+Invalid input returns a JSON error with status 400. Unknown routes return 404, unsupported methods return 405, and unexpected server errors return 500.
 
 ## Example
-```
-curl -X POST localhost:8080/recommendations \
+
+```bash
+curl -X POST http://localhost:8080/recommendations \
   -H 'Content-Type: application/json' \
   -d '{"major":"Computer Science","usages":["Programming","Study"],"budget":"$800 - $1,200"}'
 ```
 
-## From the Flutter app
-- Android emulator: `http://10.0.2.2:8080`
-- iOS simulator / desktop / web: `http://localhost:8080`
-- Real phone: your PC's local IP, same Wi-Fi.
+## Test
+
+From the backend/ directory:
+
+```bash
+dart run test/smoke_test.dart
+```
+
+## Connect from Flutter
+
+- Android emulator: http://10.0.2.2:8080
+- iOS simulator, desktop, and web: http://localhost:8080
+
+For a physical Android phone connected to the development computer by USB, keep the API running and execute these commands from the Flutter project root:
+
+```bash
+adb reverse tcp:8080 tcp:8080
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8080
+```
+
+Run `adb reverse` again after reconnecting or restarting the phone. Alternatively, connect the phone and computer to the same Wi-Fi network and use the computer's local IP address.
+
+The Flutter app accepts a custom address through the API_BASE_URL compile-time setting. For a release APK, deploy this backend and build with its public HTTPS URL:
+
+```bash
+flutter build apk --release --dart-define=API_BASE_URL=https://YOUR_DEPLOYED_API_URL
+```
+
+The release app does not fall back to a local address when API_BASE_URL is missing. Android cleartext HTTP is allowed only for debug and profile builds; use HTTPS for a deployed release API.
