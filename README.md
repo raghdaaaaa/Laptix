@@ -69,13 +69,34 @@ The default API address is selected for the platform:
 - Android emulator: http://10.0.2.2:8080
 - Web, iOS simulator, and desktop: http://localhost:8080
 
-For a physical phone, connect the phone and computer to the same Wi-Fi network, then pass the computer's local IP address:
+### Run on a physical Android phone over USB
+
+Keep the backend running on the computer, connect the phone with USB debugging enabled, then run:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=http://YOUR_COMPUTER_IP:8080
+adb reverse tcp:8080 tcp:8080
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8080
 ```
 
-The local HTTP connection is enabled for Android debug and profile builds. A deployed release API should use HTTPS.
+ADB reverse forwards the phone's local port 8080 to the computer's port 8080. Run the adb reverse command again after reconnecting or restarting the phone. This setup is for local development only.
+
+You can also connect the phone and computer to the same Wi-Fi network and pass the computer's local IP address through API_BASE_URL.
+
+### Build an installable APK
+
+A release APK must point to a backend URL that is reachable from the phone over the internet. Deploy the backend first and use its HTTPS URL:
+
+```bash
+flutter build apk --release --dart-define=API_BASE_URL=https://YOUR_DEPLOYED_API_URL
+```
+
+The APK is generated at:
+
+```
+build/app/outputs/flutter-apk/app-release.apk
+```
+
+Do not use localhost, 127.0.0.1, 10.0.2.2, or a computer's private LAN IP for an APK that should work away from your development setup. The release app requires API_BASE_URL to be provided; local HTTP traffic is enabled only for Android debug and profile builds.
 
 ## Run Flutter checks
 
