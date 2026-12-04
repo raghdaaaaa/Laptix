@@ -67,7 +67,7 @@ void main() {
     final profile = StudentProfile(
       major: 'Computer Science',
       usages: ['Programming'],
-      budget: r'$800 - $1,200',
+      budget: 'EGP 43,000 - 65,000',
     );
 
     test('emits Loading then Loaded when API succeeds', () async {
@@ -251,7 +251,7 @@ void main() {
         final result = await service.getRecommendation(
           major: 'Computer Science',
           usages: ['Programming'],
-          budget: r'$800 - $1,200',
+          budget: 'EGP 43,000 - 65,000',
         );
 
         expect(captured.path, ApiConstants.recommendations);
@@ -259,7 +259,7 @@ void main() {
         expect(captured.data, {
           'major': 'Computer Science',
           'usages': ['Programming'],
-          'budget': r'$800 - $1,200',
+          'budget': 'EGP 43,000 - 65,000',
         });
         expect(result.cpu, 'Medium');
         expect(result.ram, 16);
@@ -304,7 +304,7 @@ void main() {
       final profile = StudentProfile(
         major: 'Business',
         usages: ['Study'],
-        budget: r'Under $800',
+        budget: 'Under EGP 43,000',
       );
 
       await tester.pumpWidget(
