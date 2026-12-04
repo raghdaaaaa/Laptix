@@ -34,17 +34,17 @@ class AppStrings {
       'We\'ll find the best performance for your price range.';
 
   static const String budgetEntryLevelTitle = 'Entry Level';
-  static const String budgetEntryLevelValue = 'Under EGP 43,000';
+  static const String budgetEntryLevelValue = 'EGP 15,000 - 25,000';
 
   static const String budgetMidRangeTitle = 'Mid-Range';
-  static const String budgetMidRangeValue = 'EGP 43,000 - 65,000';
+  static const String budgetMidRangeValue = 'EGP 25,000 - 40,000';
   static const String budgetMidRangeBadge = 'Most Popular';
 
   static const String budgetHighEndTitle = 'High-End';
-  static const String budgetHighEndValue = 'EGP 65,000 - 97,000';
+  static const String budgetHighEndValue = 'EGP 40,000 - 60,000';
 
   static const String budgetProTitle = 'Pro Performance';
-  static const String budgetProValue = 'EGP 97,000+';
+  static const String budgetProValue = 'EGP 60,000+';
 
   static const String recResultSubtitle =
       'We\'ve analyzed your needs and found\nyour ideal specs.';
